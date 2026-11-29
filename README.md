@@ -25,8 +25,8 @@ dotfiles/
 └── terminator/config    -> ~/.config/terminator/config
 ```
 
-Ordine di caricamento di zsh: 
-1. `/etc/zsh/zshenv` (imposta `ZDOTDIR`) → `.zshenv` → `.zshrc`
+Ordine di caricamento di zsh:
+1. `~/.zshenv` (imposta `ZDOTDIR` e legge `$ZDOTDIR/.zshenv`) → `$ZDOTDIR/.zshrc`
 2. `fzf.zsh`, `aliases.zsh`, `bindings.zsh`, `plugins.zsh`, `prompt.zsh`.
 
 ## Installazione
@@ -54,11 +54,21 @@ Lo script è idempotente: rilanciarlo non cambia niente se è già tutto a posto
 esegue niente da internet: `starship` e `lazygit` vanno installati a mano (lo script lo segnala).
 Le voci da collegare e i programmi controllati sono due elenchi in cima a `install.sh`.
 
-**Perché `~/.config/zsh` deve esistere:** zsh trova la sua cartella grazie a `/etc/zsh/zshenv`
-di Debian/Ubuntu, che imposta `ZDOTDIR="$XDG_CONFIG_HOME/zsh"` solo se quella cartella esiste (un
-collegamento a una cartella va bene). Senza il collegamento la shell parte senza configurazione.
-Sulle distribuzioni che non hanno questa regola (Arch, ...) serve `~/.zshenv` con
-`export ZDOTDIR="$HOME/.config/zsh"`.
+**Come zsh trova `~/.config/zsh`:** zsh cerca i suoi file in `$ZDOTDIR` (di default la home) e
+nessuna distribuzione la imposta su `~/.config/zsh`: il file `/etc/zsh/zshenv` del pacchetto
+Debian/Ubuntu non contiene `ZDOTDIR`. Per questo `install.sh` crea (se non esiste) un `~/.zshenv`
+di tre righe:
+
+```zsh
+export ZDOTDIR="$HOME/.config/zsh"
+[[ -f $ZDOTDIR/.zshenv ]] && source $ZDOTDIR/.zshenv
+```
+
+La seconda riga serve: zsh legge `.zshenv` una sola volta, dalla home, e senza il `source` il
+`.zshenv` di questo repo (XDG, `EDITOR`, `PATH`, `STARSHIP_CONFIG`) verrebbe saltato. Se
+`~/.zshenv` esiste già, lo script non lo tocca e stampa le due righe da aggiungere.
+(Sul PC dell'autore `ZDOTDIR` è impostata invece a mano in `/etc/zsh/zshenv`; funziona, ma non è
+portabile e `dpkg` lo segnala come file modificato.)
 
 ## Programmi richiesti
 

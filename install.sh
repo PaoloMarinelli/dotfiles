@@ -103,12 +103,33 @@ check_programs() {
   if command -v fc-list >/dev/null 2>&1 && ! fc-list | grep -qi "Nerd Font"; then
     say "  manca    un Nerd Font (Iosevka Nerd Font) -- https://www.nerdfonts.com"
   fi
-  # zsh trova ~/.config/zsh solo grazie a /etc/zsh/zshenv (Debian/Ubuntu)
-  if ! grep -qs 'ZDOTDIR' /etc/zsh/zshenv; then
-    say "  nota     /etc/zsh/zshenv non imposta ZDOTDIR: crea ~/.zshenv con"
-    say "           export ZDOTDIR=\"\$HOME/.config/zsh\""
-  fi
   return $rc
+}
+
+# --- ZDOTDIR ---------------------------------------------------------------------------------
+# zsh cerca la sua configurazione in $ZDOTDIR (default: la home). Il pacchetto zsh NON la imposta
+# su ~/.config/zsh: serve un ~/.zshenv che la imposti e legga poi $ZDOTDIR/.zshenv (zsh legge
+# .zshenv una volta sola, dalla home, quindi senza il source quel file verrebbe saltato).
+zdotdir_ok() {
+  command -v zsh >/dev/null 2>&1 || return 0   # lo segnala gia' il controllo dei programmi
+  [ "$(env -i HOME="$HOME" PATH="$PATH" zsh -c 'print -r -- $ZDOTDIR' 2>/dev/null)" = "$HOME/.config/zsh" ]
+}
+
+ensure_zdotdir() {
+  say "== ZDOTDIR"
+  if zdotdir_ok; then say "  ok       zsh trova $HOME/.config/zsh"; return 0; fi
+  if [ "$CHECK_ONLY" -eq 1 ]; then say "  DA FARE  ZDOTDIR non impostata: serve $HOME/.zshenv (vedi README)"; return 1; fi
+  if [ -s "$HOME/.zshenv" ]; then
+    say "  !! $HOME/.zshenv esiste gia': aggiungi a mano queste due righe:"
+    say '       export ZDOTDIR="$HOME/.config/zsh"'
+    say '       [[ -f $ZDOTDIR/.zshenv ]] && source $ZDOTDIR/.zshenv'
+    return 1
+  fi
+  say "  scrive   $HOME/.zshenv"
+  if [ "$DRY" -eq 1 ]; then say "   [dry-run] scrittura di $HOME/.zshenv"; return 0; fi
+  printf '%s\n' '# ZDOTDIR: la config di zsh sta in ~/.config/zsh (repo dotfiles)' \
+    'export ZDOTDIR="$HOME/.config/zsh"' \
+    '[[ -f $ZDOTDIR/.zshenv ]] && source $ZDOTDIR/.zshenv' > "$HOME/.zshenv"
 }
 
 install_packages() {
@@ -123,12 +144,8 @@ status=0
 if [ "$PACKAGES" -eq 1 ]; then
   check_programs >/dev/null; install_packages || status=1
 fi
-if [ "$CHECK_ONLY" -eq 1 ]; then
-  do_links || status=1
-  check_programs || status=1
-else
-  do_links || status=1
-  check_programs || status=1
-fi
+do_links || status=1
+ensure_zdotdir || status=1
+check_programs || status=1
 [ "$DRY" -eq 1 ] && say "(dry-run: non e' stato modificato niente)"
 exit $status
