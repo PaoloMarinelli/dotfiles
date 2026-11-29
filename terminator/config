@@ -5,11 +5,11 @@
 [keybindings]
 [profiles]
   [[default]]
-    font = Iosevka Nerd Font Ultra-Bold 12
+    font = Iosevka Nerd Font Mono Ultra-Bold 12
     use_system_font = False
   [[chiaro]]
     background_color = "#ffffff"
-    font = Iosevka Nerd Font Ultra-Bold 12
+    font = Iosevka Nerd Font Mono Ultra-Bold 12
     foreground_color = "#000000"
     use_system_font = False
 [layouts]

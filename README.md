@@ -37,8 +37,8 @@ Su una macchina nuova:
 git clone <url-del-repo> ~/dotfiles
 cd ~/dotfiles
 ./install.sh --check      # cosa manca, senza toccare niente
-./install.sh --packages   # (facoltativo) installa con apt i programmi mancanti, serve sudo
-./install.sh              # crea i collegamenti
+./install.sh --packages   # (facoltativo) installa con apt i programmi mancanti
+./install.sh              # configurazione ambiente 
 ```
 
 Poi apri una nuova shell.
@@ -67,8 +67,6 @@ export ZDOTDIR="$HOME/.config/zsh"
 La seconda riga serve: zsh legge `.zshenv` una sola volta, dalla home, e senza il `source` il
 `.zshenv` di questo repo (XDG, `EDITOR`, `PATH`, `STARSHIP_CONFIG`) verrebbe saltato. Se
 `~/.zshenv` esiste già, lo script non lo tocca e stampa le due righe da aggiungere.
-(Sul PC dell'autore `ZDOTDIR` è impostata invece a mano in `/etc/zsh/zshenv`; funziona, ma non è
-portabile e `dpkg` lo segnala come file modificato.)
 
 ## Programmi richiesti
 
@@ -90,8 +88,6 @@ portabile e `dpkg` lo segnala come file modificato.)
 Note:
 - `fzf.zsh` e `aliases.zsh` usano i nomi di Ubuntu `fdfind` e `batcat`. Con i binari scaricati da
   GitHub si chiamano `fd` e `bat`: cambiare i nomi nei due file o creare dei collegamenti.
-- Terminator usa `Iosevka Nerd Font Ultra-Bold 12` (la variante senza `Mono`, con le icone più
-  grandi).
 
 ## Plugin zsh
 
@@ -138,16 +134,3 @@ Prefisso di tmux: `Ctrl+a`.
 | `dex <container> <cmd>` | `docker exec -it` |
 | `night` / `day` | filtro luce blu con `gammastep` |
 
-## Cosa non va in questo repo
-
-Mai committare: chiavi (`~/.ssh`, `~/.gnupg`), `~/.docker/config.json` (token), la config di
-rclone, profili dei browser, `.zsh_history`. Il `.gitignore` esclude `.zcompdump` e `*.bak`.
-
-## Da fare
-
-- Estendere `install.sh` per i container (profilo leggero, binari per architettura).
-- Dividere la parte comune da quella solo-PC (`host.zsh`) e da quella ROS 1 (`ros1.zsh`):
-  oggi `.zshrc` fa il `source` di `/opt/ros/jazzy/setup.zsh` senza controllare che esista.
-- Profilo leggero per le immagini Docker (ROS 1, bionic, anche ARM): niente `nvim`, `starship` e
-  `fzf` opzionali, `fzf` da binario recente.
-- Portare dentro `cooperation/core` come submodule.

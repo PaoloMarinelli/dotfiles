@@ -2,7 +2,12 @@
 
 add_newline = false
 
-format = "$directory$git_branch$git_status$line_break$character"
+format = "$env_var$directory$git_branch$git_status$line_break$character"
+
+# Inside a docker container: <user>@ros1 (value set in prompt.zsh; hidden on the host)
+[env_var.prompt_where]
+variable = "PROMPT_WHERE"
+format   = "[$env_value](bold yellow) "
 
 # user@host: by default starship shows them only for root or over ssh
 [username]

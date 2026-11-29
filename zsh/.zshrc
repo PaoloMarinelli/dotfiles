@@ -1,9 +1,21 @@
 # =============================================================================
+# TERMINAL
+# =============================================================================
+# `docker exec -t` sets TERM=xterm (8 colours): the grey autosuggestions would show up white
+[[ $TERM == xterm && -f /.dockerenv ]] && export TERM=xterm-256color
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# =============================================================================
 # HISTORY
 # =============================================================================
 HISTSIZE=100000
 SAVEHIST=100000
-HISTFILE="$HOME/.zsh_history"
+# In a container the home is shared with the host: keep a separate history file there
+if [[ -f /.dockerenv ]]; then
+  HISTFILE="$HOME/.zsh_history_docker"
+else
+  HISTFILE="$HOME/.zsh_history"
+fi
 
 setopt APPEND_HISTORY
 setopt SHARE_HISTORY
@@ -78,8 +90,13 @@ source "$ZDOTDIR/prompt.zsh"
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # =============================================================================
-# ROS 2 
+# ROS
 # =============================================================================
-source /opt/ros/jazzy/setup.zsh
+# Distro from ROS_DISTRO if already set (containers), otherwise the newest one in /opt/ros.
+# Nothing happens when ROS is not installed.
+_ros_distro=${ROS_DISTRO:-${$(print -rl -- /opt/ros/*(N/On:t))[1]}}
+if [[ -n $_ros_distro && -f /opt/ros/$_ros_distro/setup.zsh ]]; then
+  source /opt/ros/$_ros_distro/setup.zsh
+fi
+unset _ros_distro
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-

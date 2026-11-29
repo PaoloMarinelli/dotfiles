@@ -1,26 +1,45 @@
 # Better ls
-alias ls='eza --icons auto'
-alias ll='eza -lh --icons auto --git'
-alias la='eza -lah --icons auto --git'
-alias tree='eza --tree --icons auto'
+# (aliases only when the program exists: in containers without it the plain command stays)
+if (( $+commands[eza] )); then
+  alias ls='eza --icons auto'
+  alias ll='eza -lh --icons auto --git'
+  alias la='eza -lah --icons auto --git'
+  alias tree='eza --tree --icons auto'
+  compdef eza=ls
+else
+  alias ll='ls -lh'
+  alias la='ls -lAh'
+fi
 alias df='df -h'
 
-compdef eza=ls
-
 # Better cat
-alias cat='batcat --paging=never'
+# Careful: aliases also apply to scripts sourced from the shell (e.g. ROS setup.zsh uses `cat`)
+(( $+commands[batcat] )) && alias cat='batcat --paging=never'
 
 # =========================================================
 # Night light
 # =========================================================
-alias night='gammastep -O 2500 &'
-alias day='pkill gammastep'
+# gammastep -O is one-shot (sets the colour and exits): nothing to kill, `-x` resets it.
+# night resets first so repeated runs don't stack.
+# On X11 force the randr method: auto-detection tries wayland first and prints errors.
+_gamma() {
+  local m=(); [[ $XDG_SESSION_TYPE == x11 ]] && m=(-m randr)
+  gammastep $m "$@"
+}
+night() { _gamma -x && _gamma -O ${1:-2500}; }
+day()   { _gamma -x; }
+
+# Light terminal for outdoor use: same colours as the Terminator profile "chiaro", applied to
+# the current terminal with the OSC escapes (10 = foreground, 11 = background).
+# `indoor` goes back to the profile colours (OSC 110/111).
+outdoor() { printf '\e]11;#ffffff\a\e]10;#000000\a'; }
+indoor()  { printf '\e]111\a\e]110\a'; }
 
 
 # =========================================================
 # Editor 
 # =========================================================
-alias vim='nvim'
+(( $+commands[nvim] )) && alias vim='nvim'
 
 # =========================================================
 # Navigation 
