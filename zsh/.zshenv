@@ -1,0 +1,50 @@
+# ~/.config/zsh/.zshenv
+
+# ========================================================= 
+# XDG 
+# ========================================================= 
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_STATE_HOME="$HOME/.local/state"
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# ========================================================= 
+# EDITORS 
+# ========================================================= 
+export EDITOR="nvim"
+export VISUAL="nvim"
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# ========================================================= 
+# PATH 
+# ========================================================= 
+# keep path entries unique
+typeset -U path PATH
+
+export PATH="$HOME/.local/bin:$PATH"
+# Add custom bin folder to path
+export PATH="/usr/bin/custom:$PATH"
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# ========================================================= 
+# Cool MAN formatting
+# ========================================================= 
+if command -v batcat >/dev/null 2>&1; then
+  export MANPAGER="sh -c 'col -bx | batcat -l man -p'"
+  export MANROFFOPT="-c"
+fi
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# =========================================================
+# RCLONE
+# =========================================================
+# Disable certificate checking for rclone to avoid issues with nextcloud
+export RCLONE_NO_CHECK_CERTIFICATE=true
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# =========================================================
+# STARSHIP DIR
+# ========================================================= 
+export STARSHIP_CONFIG="$ZDOTDIR/starship.toml"
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
