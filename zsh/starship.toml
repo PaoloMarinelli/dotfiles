@@ -2,7 +2,16 @@
 
 add_newline = false
 
-format = "$directory$git_branch$git_status$line_break$character"
+format = "$username$hostname$directory$git_branch$git_status$line_break$character"
+
+# user@host: by default starship shows them only for root or over ssh
+[username]
+show_always = true
+format      = "[$user](bold green)"
+
+[hostname]
+ssh_only = false
+format   = "[@$hostname](bold green) "
 
 [directory]
 format            = "[$path](cyan) "
