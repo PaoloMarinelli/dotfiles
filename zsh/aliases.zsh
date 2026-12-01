@@ -75,6 +75,7 @@ alias gb='git branch'
 alias gpush='git push'
 alias gpull='git pull'
 alias gcheckout='git checkout'
+alias lzg='lazygit'
 
 # =========================================================
 # Docker
