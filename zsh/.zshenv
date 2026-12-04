@@ -55,3 +55,14 @@ skip_global_compinit=1
 # ========================================================= 
 export STARSHIP_CONFIG="$ZDOTDIR/starship.toml"
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# =========================================================
+# ALIASES IN NVIM :!cmd
+# =========================================================
+# nvim runs :!cmd with a non-interactive `zsh -c`, which skips .zshrc.
+# init.vim sets NVIM_SHELL_ALIASES; unset right away so scripts started from there don't inherit it.
+if [[ -n $NVIM_SHELL_ALIASES && ! -o interactive ]]; then
+  unset NVIM_SHELL_ALIASES
+  source "$ZDOTDIR/aliases.zsh"
+fi
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

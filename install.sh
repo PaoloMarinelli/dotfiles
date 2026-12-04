@@ -34,7 +34,6 @@ LINKS=(
   "tmux|$HOME/.config/tmux"
   "lazygit|$HOME/.config/lazygit"
   "terminator|$HOME/.config/terminator"
-  "vim/vimrc|$HOME/.vimrc"
 )
 
 # --- programmi: "comando (alternative con :)|pacchetto apt|obbligatorio(1/0)|suggerimento" ----
@@ -46,7 +45,6 @@ PROGRAMS=(
   "batcat:bat|bat|0|il comando si chiama batcat su Ubuntu"
   "fdfind:fd|fd-find|0|il comando si chiama fdfind su Ubuntu"
   "nvim|neovim|0|"
-  "vim|vim|0|"
   "lf|lf|0|"
   "tmux|tmux|0|"
   "xclip|xclip|0|clipboard di tmux su X11"

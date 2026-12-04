@@ -1,11 +1,12 @@
 # Better ls
 # (aliases only when the program exists: in containers without it the plain command stays)
 if (( $+commands[eza] )); then
-  alias ls='eza --icons --group-directories-first'
   alias ll='eza --long --all --git --icons=always --group-directories-first'
+  alias dir='eza --icons --only-dirs'
+  alias ls='eza --icons --group-directories-first'
   alias la='eza --all --icons=always --group-directories-first'
   alias tree='eza --tree --icons auto'
-  compdef eza=ls
+  (( $+functions[compdef] )) && compdef eza=ls
 else
   alias ll='ls -lh'
   alias la='ls -lAh'

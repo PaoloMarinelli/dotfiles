@@ -17,8 +17,7 @@ dotfiles/
 │   ├── prompt.zsh         inizializza starship
 │   ├── starship.toml      aspetto del prompt
 │   └── plugins/           pluginis
-├── nvim/init.vim        -> ~/.config/nvim/init.vim   (carica ~/.vimrc)
-├── vim/vimrc            -> ~/.vimrc
+├── nvim/init.lua        -> ~/.config/nvim/init.lua
 ├── lf/lfrc              -> ~/.config/lf/lfrc
 ├── tmux/tmux.conf       -> ~/.config/tmux/tmux.conf
 ├── lazygit/config.yml   -> ~/.config/lazygit/config.yml
@@ -78,7 +77,7 @@ La seconda riga serve: zsh legge `.zshenv` una sola volta, dalla home, e senza i
 | `eza` | `ls`, `ll`, `la`, `tree` | `eza` |
 | `bat` | `cat` con colori e anteprima fzf | `bat` (il comando è `batcat`) |
 | `fd` | elenco file di fzf | `fd-find` (il comando è `fdfind`) |
-| `nvim` / `vim` | editor | `neovim`, `vim` |
+| `nvim` | editor | `neovim` |
 | `lf` | file manager | `lf` |
 | `tmux`, `lazygit`, `terminator` | | `tmux`, binario/`lazygit`, `terminator` |
 | `xclip` | clipboard di tmux su X11 | `xclip` |
@@ -126,7 +125,7 @@ Prefisso di tmux: `Ctrl+a`.
 |---|---|
 | `ls`, `ll`, `la`, `tree` | `eza` con icone (`ll` e `la` anche con stato git) |
 | `cat` | `batcat --paging=never` |
-| `vim` | `nvim` |
+| `n` | `nvim` |
 | `up [N]` | sale di N cartelle |
 | `lf` | `lf`, poi si sposta nella cartella in cui sei uscito |
 | `glog`, `gc`, `gs`, `gb`, `gpush`, `gpull`, `gcheckout` | scorciatoie git |
