@@ -96,7 +96,11 @@ source "$ZDOTDIR/prompt.zsh"
 # Nothing happens when ROS is not installed.
 _ros_distro=${ROS_DISTRO:-${$(print -rl -- /opt/ros/*(N/On:t))[1]}}
 if [[ -n $_ros_distro && -f /opt/ros/$_ros_distro/setup.zsh ]]; then
+  # The ROS argcomplete scripts call compinit again (without our cache): it rebuilds the
+  # dump on every start. compinit has already run above, so make it a no-op meanwhile.
+  compinit() { : }
   source /opt/ros/$_ros_distro/setup.zsh
+  unfunction compinit
 fi
 unset _ros_distro
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

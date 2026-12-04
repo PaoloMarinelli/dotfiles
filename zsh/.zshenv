@@ -44,6 +44,13 @@ export RCLONE_NO_CHECK_CERTIFICATE=true
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # =========================================================
+# COMPLETION
+# =========================================================
+# Ubuntu's /etc/zsh/zshrc runs its own compinit (without a cache): .zshrc already does it
+skip_global_compinit=1
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# =========================================================
 # STARSHIP DIR
 # ========================================================= 
 export STARSHIP_CONFIG="$ZDOTDIR/starship.toml"
