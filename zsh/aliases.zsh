@@ -1,9 +1,9 @@
 # Better ls
 # (aliases only when the program exists: in containers without it the plain command stays)
 if (( $+commands[eza] )); then
-  alias ls='eza --icons auto'
-  alias ll='eza -lh --icons auto --git'
-  alias la='eza -lah --icons auto --git'
+  alias ls='eza --icons --group-directories-first'
+  alias ll='eza --long --all --git --icons=always --group-directories-first'
+  alias la='eza --all --icons=always --group-directories-first'
   alias tree='eza --tree --icons auto'
   compdef eza=ls
 else
@@ -39,7 +39,7 @@ indoor()  { printf '\e]111\a\e]110\a'; }
 # =========================================================
 # Editor 
 # =========================================================
-(( $+commands[nvim] )) && alias vim='nvim'
+(( $+commands[nvim] )) && alias n='nvim'
 
 # =========================================================
 # Navigation 
@@ -75,16 +75,14 @@ alias gb='git branch'
 alias gpush='git push'
 alias gpull='git pull'
 alias gcheckout='git checkout'
-alias lzg='lazygit'
+alias lg='lazygit'
 
 # =========================================================
 # Docker
 # =========================================================
 alias dex='docker exec -it'
 
-# `docker ps` mostra sempre anche i container fermi (-a). Un alias non puo' farlo
-# (e' una parola sola), quindi si avvolge `docker` in una funzione; gli altri
-# sottocomandi passano invariati. Per i soli container attivi: `command docker ps`.
+# `docker ps` mostra sempre anche i container fermi (-a)
 docker() {
   if [[ $1 == ps ]]; then
     shift
