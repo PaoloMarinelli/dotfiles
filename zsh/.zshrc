@@ -50,8 +50,11 @@ compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"
 # Include dotfiles in completion withou having to type the leading "."
 _comp_options+=(globdots
 )
-# Enable interactive completion menu selection
-zstyle ':completion:*' menu select
+# Bash-like TAB (like readline's show-all-if-ambiguous): the first TAB inserts the common
+# part and lists the matches; more TABs don't cycle through them or open a menu, you type
+# more letters and TAB again instead. So Enter always runs the line, never just confirms a match.
+unsetopt AUTO_MENU       # more TABs don't write the matches into the line one after another
+unsetopt LIST_AMBIGUOUS  # list the matches already on the first TAB
 
 # Make completion case-insensitive
 # Example: "doc" can complete to "Documents"
