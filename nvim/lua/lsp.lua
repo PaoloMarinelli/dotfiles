@@ -1,5 +1,4 @@
--- LSP with integrated client of Neovim, no plugin required
--- Each server runs only if it is in PATH. If it's missing nothing happen
+-- LSP with the built-in client: each server starts only if it is in PATH
 
 vim.filetype.add({
 	-- ROS files to be read as XML
@@ -62,10 +61,10 @@ local servers = {
 		},
 	},
 
-	-- Bash and sh. zsh is included but with partial support
+	-- Bash and sh. Not zsh: no LSP server understands it
 	bashls = {
 		cmd = { 'bash-language-server', 'start' },
-		filetypes = { 'sh', 'bash', 'zsh' },
+		filetypes = { 'sh', 'bash' },	-- not zsh: shellcheck only knows sh/bash and flags valid zsh as errors
 		root_markers = { '.git' },
 	},
 
