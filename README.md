@@ -19,7 +19,8 @@ dotfiles/
 │   └── plugins/           pluginis
 ├── nvim/                -> ~/.config/nvim
 │   ├── init.lua           carica i moduli di lua/
-│   ├── lua/               keybinds, lsp, treesitter, options, colors, netrw, statusline
+│   ├── lua/               keybinds, lsp, treesitter, options, colors, netrw, statusline, markdown
+│   ├── pack/plugins/start/  plugin copiati nel repo, caricati da nvim all'avvio
 │   └── parsers.sh         compila i parser di treesitter (non è config: lanciato a mano)
 ├── lf/lfrc              -> ~/.config/lf/lfrc
 ├── tmux/tmux.conf       -> ~/.config/tmux/tmux.conf
@@ -163,6 +164,21 @@ Highlighting e fold basati sulla struttura del codice, configurati in `nvim/lua/
 - Senza parser, o per file oltre 1 MB, nvim resta sull'highlighting classico a regex.
 - Fold: `zc` chiude il blocco sotto il cursore, `zo` lo apre, `zR` apre tutto.
 - Controllo: `:checkhealth vim.treesitter`; `:InspectTree` mostra l'albero del file aperto.
+
+## Plugin nvim
+
+Copiati nel repo come quelli di zsh (senza `.git`, test e demo; tenuti `lua/`, `plugin/`, `doc/` e
+la licenza), in `nvim/pack/plugins/start/`: nvim li carica da solo, senza gestore di plugin. Così
+arrivano anche nei container insieme alla config, senza scaricare niente.
+
+| Plugin | Versione copiata | Cosa fa |
+|---|---|---|
+| [`render-markdown.nvim`](https://github.com/MeanderingProgrammer/render-markdown.nvim) | `v8.15.0` | mostra i `.md` formattati (richiede nvim 0.11+) |
+| [`mini.icons`](https://github.com/echasnovski/mini.icons) | `v0.18.0` | icone dei linguaggi sui blocchi di codice di render-markdown |
+
+Per aggiornarne uno: clonarlo altrove, fare checkout dell'ultimo tag, copiare le stesse cartelle al
+posto di quella in `nvim/pack/plugins/start/` e aggiornare la tabella qui sopra. Stato:
+`:checkhealth render-markdown`. Configurazione in `nvim/lua/markdown.lua`.
 
 ## Plugin zsh
 
