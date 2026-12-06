@@ -4,6 +4,7 @@
 #
 # Uso:
 #   ./install.sh               crea i collegamenti (l'esistente va in <nome>.bak)
+#                              e attiva in GNOME il touchpad spento mentre si scrive
 #   ./install.sh --dry-run     mostra cosa farebbe, senza toccare niente
 #   ./install.sh --check       solo controlli: collegamenti e programmi mancanti
 #   ./install.sh --packages    installa con apt i programmi mancanti (serve sudo), poi collega
@@ -21,7 +22,7 @@ for arg in "$@"; do
     --dry-run)  DRY=1 ;;
     --check)    CHECK_ONLY=1 ;;
     --packages) PACKAGES=1 ;;
-    -h|--help)  sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)  sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "opzione sconosciuta: $arg (usa --help)" >&2; exit 2 ;;
   esac
 done
@@ -47,7 +48,7 @@ PROGRAMS=(
   "nvim|neovim|0|"
   "lf|lf|0|"
   "tmux|tmux|0|"
-  "xclip|xclip|0|clipboard di tmux su X11"
+  "xclip|xclip|0|clipboard di tmux e nvim su X11"
   "terminator|terminator|0|"
   "gammastep|gammastep|0|alias night/day"
   "starship||0|non e' in apt: https://starship.rs (binario in /usr/local/bin)"
@@ -130,6 +131,19 @@ ensure_zdotdir() {
     '[[ -f $ZDOTDIR/.zshenv ]] && source $ZDOTDIR/.zshenv' > "$HOME/.zshenv"
 }
 
+# Touchpad off while typing on the laptop's keyboard (external keyboards are not paired by libinput)
+gnome_settings() {
+  command -v gsettings >/dev/null 2>&1 || return 0   # non e' GNOME: niente da fare
+  local key="org.gnome.desktop.peripherals.touchpad disable-while-typing"
+  say "== GNOME"
+  # shellcheck disable=SC2086  # $key sono due parole: schema e chiave
+  if [ "$(gsettings get $key 2>/dev/null)" = "true" ]; then say "  ok       touchpad disattivato mentre si scrive"; return 0; fi
+  if [ "$CHECK_ONLY" -eq 1 ]; then say "  DA FARE  touchpad attivo mentre si scrive"; return 1; fi
+  say "  imposta  touchpad disattivato mentre si scrive"
+  # shellcheck disable=SC2086
+  run gsettings set $key true
+}
+
 install_packages() {
   [ "${#MISSING_APT[@]}" -eq 0 ] && { say "== apt: niente da installare"; return 0; }
   command -v apt-get >/dev/null 2>&1 || { say "== apt non disponibile: installa a mano ${MISSING_APT[*]}"; return 1; }
@@ -144,6 +158,7 @@ if [ "$PACKAGES" -eq 1 ]; then
 fi
 do_links || status=1
 ensure_zdotdir || status=1
+gnome_settings || status=1
 check_programs || status=1
 [ "$DRY" -eq 1 ] && say "(dry-run: non e' stato modificato niente)"
 exit $status
