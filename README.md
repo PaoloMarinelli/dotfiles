@@ -3,6 +3,8 @@
 Configurazione personale di shell e strumenti da terminale (zsh, nvim, tmux, lf, lazygit,
 terminator).
 
+Repo: `git@github.com:PaoloMarinelli/dotfiles.git`
+
 ## Contenuto 
 
 ```
@@ -37,7 +39,7 @@ Ordine di caricamento di zsh:
 Su una macchina nuova:
 
 ```zsh
-git clone <url-del-repo> ~/dotfiles
+git clone git@github.com:PaoloMarinelli/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh --check      # cosa manca, senza toccare niente
 ./install.sh --packages   # (facoltativo) installa con apt i programmi mancanti
