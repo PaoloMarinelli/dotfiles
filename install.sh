@@ -99,7 +99,7 @@ check_programs() {
   done
   # Nerd Font (icone di starship/eza/lf)
   if command -v fc-list >/dev/null 2>&1 && ! fc-list | grep -qi "Nerd Font"; then
-    say "  manca    un Nerd Font (Iosevka Nerd Font) -- https://www.nerdfonts.com"
+    say "  manca    un Nerd Font (VictorMono Nerd Font) -- https://www.nerdfonts.com"
   fi
   return $rc
 }

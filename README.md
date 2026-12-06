@@ -85,7 +85,7 @@ La seconda riga serve: zsh legge `.zshenv` una sola volta, dalla home, e senza i
 | `tmux`, `lazygit`, `terminator` | | `tmux`, binario/`lazygit`, `terminator` |
 | `xclip` | clipboard di tmux su X11 | `xclip` |
 | `gammastep` | alias `night` / `day` | `gammastep` |
-| Iosevka Nerd Font | icone di starship, eza e lf | da nerdfonts.com, cartella `~/.local/share/fonts` |
+| VictorMono Nerd Font | icone di starship, eza e lf | da nerdfonts.com, cartella `~/.local/share/fonts` |
 
 Note:
 - `fzf.zsh` e `aliases.zsh` usano i nomi di Ubuntu `fdfind` e `batcat`. Con i binari scaricati da
