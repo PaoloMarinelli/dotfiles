@@ -81,6 +81,12 @@ function _G.Statusline()
 	local buf = vim.api.nvim_win_get_buf(win)
 	local path = esc(vim.b[buf].rel_path or "")
 
+	-- Tree panel (<Space>e): every window has a status line with laststatus=2, so leave it
+	-- empty and in the background color, to blend with the tree
+	if vim.bo[buf].filetype == "netrw" then
+		return "%#Normal#"
+	end
+
 	if win ~= vim.api.nvim_get_current_win() then
 		return " " .. path .. " %m"
 	end
