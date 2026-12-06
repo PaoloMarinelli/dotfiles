@@ -3,6 +3,7 @@
   suppress_multiple_term_dialog = True
   always_split_with_profile = True
 [keybindings]
+  layout_launcher = ""
 [profiles]
   [[default]]
     font = VictorMono Nerd Font Bold 12
