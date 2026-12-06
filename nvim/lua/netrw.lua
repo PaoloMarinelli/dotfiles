@@ -109,6 +109,39 @@ local function collapse_all()
 	vim.api.nvim_win_set_cursor(0, { found > 0 and found or 2, 0 }) -- else the root line
 end
 
+-- Folder of the tree line: the line itself if it is a folder, else the folder it is in.
+-- Built by walking up the tree, one level at a time, up to the root (level 0)
+local function dir_at(lnum)
+	local root = vim.w.netrw_treetop or vim.b.netrw_curdir
+	local name = function(l) return (vim.fn.getline(l):gsub("^[| ]*", "")) end
+	local parts, d = {}, depth(lnum)
+	if d > 0 and is_dir(lnum) then parts[1] = name(lnum) end
+	for up = lnum - 1, 1, -1 do
+		if d == 0 then break end
+		if depth(up) < d then
+			d = depth(up)
+			if d > 0 then table.insert(parts, 1, name(up)) end
+		end
+	end
+	return vim.fs.normalize(root .. "/" .. table.concat(parts))
+end
+
+-- %: new file in the folder under the cursor, opened in the window <Space>e was pressed in
+-- (the one :Lexplore keeps in g:netrw_chgwin, also used by <CR>), not in the tree panel.
+-- Like netrw's own %, the file is created on disk when it is saved
+local function new_file()
+	local dir = dir_at(vim.fn.line("."))
+	vim.ui.input({ prompt = "New file in " .. vim.fn.fnamemodify(dir, ":~") .. "/: " }, function(input)
+		if not input or input == "" then return end
+		local tree = vim.api.nvim_get_current_win()
+		local target = vim.fn.win_getid(vim.g.netrw_chgwin or -1)
+		if target ~= 0 and target ~= tree then
+			vim.api.nvim_set_current_win(target)
+		end	-- else (netrw alone, e.g. "nvim ."): open it here, like netrw does
+		vim.cmd.edit(vim.fn.fnameescape(dir .. "/" .. input))
+	end)
+end
+
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "netrw",
 	callback = function(args)
@@ -151,5 +184,6 @@ vim.api.nvim_create_autocmd("FileType", {
 
 		vim.keymap.set("n", "L", expand_all, { buffer = args.buf, desc = "netrw: open folder recursively" })
 		vim.keymap.set("n", "H", collapse_all, { buffer = args.buf, desc = "netrw: close all folders" })
+		vim.keymap.set("n", "%", new_file, { buffer = args.buf, desc = "netrw: new file, opened in the file window" })
 	end,
 })
