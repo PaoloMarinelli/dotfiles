@@ -17,7 +17,10 @@ dotfiles/
 │   ├── prompt.zsh         inizializza starship
 │   ├── starship.toml      aspetto del prompt
 │   └── plugins/           pluginis
-├── nvim/init.lua        -> ~/.config/nvim/init.lua
+├── nvim/                -> ~/.config/nvim
+│   ├── init.lua           carica i moduli di lua/
+│   ├── lua/               keybinds, lsp, treesitter, options, colors, netrw
+│   └── parsers.sh         compila i parser di treesitter (non è config: lanciato a mano)
 ├── lf/lfrc              -> ~/.config/lf/lfrc
 ├── tmux/tmux.conf       -> ~/.config/tmux/tmux.conf
 ├── lazygit/config.yml   -> ~/.config/lazygit/config.yml
@@ -77,7 +80,7 @@ La seconda riga serve: zsh legge `.zshenv` una sola volta, dalla home, e senza i
 | `eza` | `ls`, `ll`, `la`, `tree` | `eza` |
 | `bat` | `cat` con colori e anteprima fzf | `bat` (il comando è `batcat`) |
 | `fd` | elenco file di fzf | `fd-find` (il comando è `fdfind`) |
-| `nvim` | editor | `neovim` |
+| `nvim` | editor | binario da GitHub (apt ha la 0.9.5, vedi sotto) |
 | `lf` | file manager | `lf` |
 | `tmux`, `lazygit`, `terminator` | | `tmux`, binario/`lazygit`, `terminator` |
 | `xclip` | clipboard di tmux su X11 | `xclip` |
@@ -87,6 +90,22 @@ La seconda riga serve: zsh legge `.zshenv` una sola volta, dalla home, e senza i
 Note:
 - `fzf.zsh` e `aliases.zsh` usano i nomi di Ubuntu `fdfind` e `batcat`. Con i binari scaricati da
   GitHub si chiamano `fd` e `bat`: cambiare i nomi nei due file o creare dei collegamenti.
+- **Neovim**: serve la 0.10 o successiva (schema colori nuovo, `termguicolors` automatico); apt su
+  Ubuntu 24.04 ha la 0.9.5. Installazione senza sudo:
+  ```zsh
+  mkdir -p ~/.local/opt ~/.local/bin
+  tar xzf nvim-linux-<arch>.tar.gz -C ~/.local/opt && mv ~/.local/opt/nvim-linux-<arch> ~/.local/opt/nvim
+  ln -s ~/.local/opt/nvim/bin/nvim ~/.local/bin/nvim
+  ```
+  Quale archivio scaricare (`<arch>` = `x86_64` o `arm64`, da `uname -m`):
+  - glibc 2.34 o più recente (Ubuntu 22.04+): release ufficiali, https://github.com/neovim/neovim/releases
+  - glibc più vecchia, es. **Ubuntu 18.04/20.04 o container Docker basati su di esse**: build
+    compilate con glibc 2.17, https://github.com/neovim/neovim-releases/releases ("unsupported",
+    stesse versioni, x86_64 e arm64; c'è anche il `.deb`).
+  - ARM a 32 bit (`armv7l`): nessun binario, solo compilazione da sorgente.
+
+  La glibc si controlla con `ldd --version`. Il binario ufficiale v0.12.7 x86_64 richiede
+  `GLIBC_2.34` (verificato con `objdump -T`).
 
 ## Neovim: LSP
 
