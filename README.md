@@ -83,7 +83,7 @@ La seconda riga serve: zsh legge `.zshenv` una sola volta, dalla home, e senza i
 | `nvim` | editor | binario da GitHub (apt ha la 0.9.5, vedi sotto) |
 | `lf` | file manager | `lf` |
 | `tmux`, `lazygit`, `terminator` | | `tmux`, binario/`lazygit`, `terminator` |
-| `xclip` | clipboard di tmux su X11 | `xclip` |
+| `xclip` | clipboard di tmux e di nvim su X11 (su Wayland `wl-clipboard`) | `xclip` |
 | `gammastep` | alias `night` / `day` | `gammastep` |
 | VictorMono Nerd Font | icone di starship, eza e lf | da nerdfonts.com, cartella `~/.local/share/fonts` |
 

@@ -1,11 +1,19 @@
 vim.env.NVIM_SHELL_ALIASES = '1'			-- Get zsh aliases
 vim.o.number = true					-- Show line number
 vim.o.relativenumber = true				-- Show relative line number
-vim.o.signcolumn = "yes"				-- Add an empty column to the left
-vim.o.cmdheight = 0					-- Remove the cmd line if no cmd is in here
+vim.o.signcolumn = "no"					-- No extra column to the left
+vim.o.cursorline = true					-- Highlight the line the cursor is on
+vim.o.cmdheight = 0					-- Hide command line
 vim.o.spell = true					-- Set spell check to true
 vim.o.spelllang = "en_us,it"				-- Language recognized
 vim.o.spellcapcheck = ""				-- Don't mark capital letters as an error
+
+-- y/d/p use the system clipboard (CTRL-C / CTRL-V of the other programs).
+vim.schedule(function()
+	if vim.fn.has("clipboard") == 1 then
+		vim.o.clipboard = "unnamedplus"
+	end
+end)
 
 -- Turn OFF all remote providers. Locals one are already set
 vim.g.loaded_node_provider = 0
