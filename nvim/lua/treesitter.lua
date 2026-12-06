@@ -1,6 +1,4 @@
--- Treesitter highlighting and folds, for every filetype that has a parser installed.
--- Extra parsers are built by parsers.sh. If a parser is missing (e.g. in a container),
--- nothing happens: Neovim keeps the classic regex highlighting
+-- Treesitter highlighting and folds where a parser exists (extra ones from parsers.sh)
 
 local MAX_SIZE = 1024 * 1024		-- bigger files (logs, generated files) keep regex highlighting
 
@@ -15,8 +13,7 @@ vim.api.nvim_create_autocmd('FileType', {
 		if vim.fn.getfsize(vim.api.nvim_buf_get_name(args.buf)) > MAX_SIZE then return end
 		if not pcall(vim.treesitter.start, args.buf, lang) then return end
 
-		-- Folds follow the code structure (zc closes a function, zo opens it, zR opens all).
-		-- foldlevel 99: files open with nothing folded
+		-- Folds follow the code (zc/zo/zR); foldlevel 99: files open unfolded
 		vim.wo.foldmethod = 'expr'
 		vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
 		vim.wo.foldlevel = 99
