@@ -76,6 +76,16 @@ local function esc(s) return (s:gsub("%%", "%%%%")) end
 
 local diag_icons = { { "Error", icon.error }, { "Warn", icon.warn }, { "Info", icon.info }, { "Hint", icon.hint } }
 
+-- Pending command (%S) shown only after keys that wait for more: instant ones (j, w...) don't flash
+local waits = {}
+for c in ([[123456789fFtTqm"'`@rgzZ[]dcy<>=!]]):gmatch(".") do waits[c] = true end
+waits["\23"] = true	-- CTRL-W
+local show_pending, after_digit = false, false
+vim.on_key(function(key)
+	show_pending = waits[key] or (key == "0" and after_digit) or false	-- 0 alone is a motion
+	after_digit = show_pending and key:match("^%d$") ~= nil
+end)
+
 function _G.Statusline()
 	local win = vim.g.statusline_winid
 	local buf = vim.api.nvim_win_get_buf(win)
@@ -91,7 +101,12 @@ function _G.Statusline()
 	end
 
 	local m = modes[vim.api.nvim_get_mode().mode:sub(1, 1)] or modes.n
-	local mode = "%#SlEdge" .. m[2] .. "#" .. icon.left .. "%#SlMode" .. m[2] .. "# " .. m[1] .. " %#SlEdge" .. m[2] .. "#" .. icon.right
+	-- Recording a macro: mode block in red, with the register (NORMAL @q)
+	local rec = vim.fn.reg_recording()
+	local mc = rec ~= "" and "Error" or m[2]
+	local label = rec ~= "" and (m[1] .. " @" .. rec) or m[1]
+	if show_pending then label = label .. "%( %S%)" end	-- command being typed (f, 2d, "a...)
+	local mode = "%#SlEdge" .. mc .. "#" .. icon.left .. "%#SlMode" .. mc .. "# " .. label .. " %#SlEdge" .. mc .. "#" .. icon.right
 
 	local branch = vim.b[buf].git_branch
 	branch = branch and ("%#SlBranch#  " .. esc(branch) .. " " .. icon.branch) or ""
@@ -114,8 +129,14 @@ function _G.Statusline()
 end
 
 vim.o.statusline = "%!v:lua.Statusline()"
+vim.o.showcmdloc = "statusline"	-- pending command in the statusline (%S): the command line is hidden
 
 -- Redraw when the mode or the diagnostics change
+-- On RecordingLeave the register is still set: redraw just after
+vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+	callback = function() vim.schedule(vim.cmd.redrawstatus) end,
+})
+
 vim.api.nvim_create_autocmd({ "ModeChanged", "DiagnosticChanged" }, {
 	callback = function() vim.cmd.redrawstatus() end,
 })
