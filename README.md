@@ -154,7 +154,7 @@ Highlighting e fold basati sulla struttura del codice, configurati in `nvim/lua/
 ./nvim/parsers.sh <cartella>    # altrove, p.es. /usr/local/share/nvim/site in un'immagine Docker
 ```
 
-- Linguaggi: c, cpp, python, bash (anche `sh`), yaml, xml (con dtd; anche launch, URDF, xacro),
+- Linguaggi: c, cpp, python, bash (anche `sh` e `zsh`), yaml, xml (con dtd; anche launch, URDF, xacro),
   cmake, dockerfile, json. Su disco circa 8.5 MB, di cui 5.4 MB per cpp.
 - Parser e query sono fissati alla stessa versione di nvim-treesitter, così vanno sempre
   d'accordo. Per aggiornare: cambiare `NVIM_TS_REV` e le revisioni dei parser, presi da

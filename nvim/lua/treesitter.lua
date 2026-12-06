@@ -5,7 +5,7 @@
 local MAX_SIZE = 1024 * 1024		-- bigger files (logs, generated files) keep regex highlighting
 
 -- Filetypes whose parser has another name
-vim.treesitter.language.register('bash', { 'sh' })
+vim.treesitter.language.register('bash', { 'sh', 'zsh' })	-- zsh: bash parser, close enough for most scripts
 vim.treesitter.language.register('xml', { 'xsd', 'xslt', 'svg' })
 
 vim.api.nvim_create_autocmd('FileType', {
