@@ -1,17 +1,19 @@
 -- Colored statusline, no plugins:
 --   MODE  branch  path [+]                 diagnostics  filetype  line:col
--- Colors are taken from the active colorscheme
 
--- Git branch and path relative to the repo root
+-- Git branch and path
 vim.api.nvim_create_autocmd("BufEnter", {
 	callback = function()
 		local path = vim.fn.resolve(vim.fn.expand("%:p"))
 		local root = path ~= "" and vim.fs.root(path, ".git") or nil
 		if root then
-			-- -C: ask the file's repo, not the one nvim was started in
 			local branch =  vim.fn.system("git -C " .. vim.fn.shellescape(root) .. " branch --show-current 2>/dev/null"):gsub("%s+$", "")
 			vim.b.git_branch = branch ~= "" and branch or nil
 			vim.b.rel_path = path:sub(#root + 2)
+		elseif vim.fs.basename(path):match("^claude%-prompt%-.*%.md$") then
+			-- Temp file of Claude Code's CTRL-G
+			vim.b.git_branch = nil
+			vim.b.rel_path = vim.fs.basename(path)
 		else
 			vim.b.git_branch = nil
 			vim.b.rel_path = vim.fn.expand("%:p:~")
@@ -60,8 +62,6 @@ end
 set_highlights()
 vim.api.nvim_create_autocmd("ColorScheme", { callback = set_highlights })
 
--- '%' is special in 'statusline': escape it in text that comes from outside
--- Nerd Font glyphs as \u{} escapes: private-use characters get lost easily when the file is edited
 local icon = {
 	left   = "\u{e0b6}",	-- rounded edge, left
 	right  = "\u{e0b4}",	-- rounded edge, right
@@ -81,8 +81,7 @@ function _G.Statusline()
 	local buf = vim.api.nvim_win_get_buf(win)
 	local path = esc(vim.b[buf].rel_path or "")
 
-	-- Tree panel (<Space>e): every window has a status line with laststatus=2, so leave it
-	-- empty and in the background color, to blend with the tree
+	-- Remove statusline from tree window
 	if vim.bo[buf].filetype == "netrw" then
 		return "%#Normal#"
 	end
@@ -110,7 +109,7 @@ function _G.Statusline()
 
 	local pos = "%#SlEdge" .. m[2] .. "#" .. icon.left .. "%#SlMode" .. m[2] .. "# %l:%c %#SlEdge" .. m[2] .. "#" .. icon.right
 
-	return mode .. branch .. "%#SlPath#  " .. path .. "%#SlModified# %m"
+	return mode .. branch .. "%#SlPath#  %<" .. path .. "%#SlModified# %m"
 		.. "%=" .. diags .. ft .. pos
 end
 
