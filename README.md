@@ -88,6 +88,42 @@ Note:
 - `fzf.zsh` e `aliases.zsh` usano i nomi di Ubuntu `fdfind` e `batcat`. Con i binari scaricati da
   GitHub si chiamano `fd` e `bat`: cambiare i nomi nei due file o creare dei collegamenti.
 
+## Neovim: LSP
+
+Configurato in `nvim/lua/lsp.lua` con il client integrato (nessun plugin). Ogni server parte solo se
+il suo comando è nel PATH: quelli non installati vengono saltati. Lo stato si vede con
+`:checkhealth vim.lsp`.
+
+| Linguaggio | Server (comando) | Installazione (Ubuntu 24.04) |
+|---|---|---|
+| C/C++ | `clangd` | `apt install clangd` |
+| Python | `basedpyright-langserver` | `npm i -g basedpyright` (usa il node già installato; con pipx si porta dietro una sua copia di node da 206 MB) |
+| Python (lint, format) | `ruff` | `pipx install ruff` |
+| Lua | `lua-language-server` | binario da https://github.com/LuaLS/lua-language-server/releases |
+| Bash/sh (zsh parziale) | `bash-language-server` | `npm i -g bash-language-server` (node 20+), più `apt install shellcheck` |
+| Dockerfile, compose | `docker-language-server` | binario da https://github.com/docker/docker-language-server/releases |
+| CMake | `neocmakelsp` | binario da https://github.com/neocmakelsp/neocmakelsp/releases |
+| XML (package.xml, launch, URDF, xacro) | `lemminx` | `lemminx-linux.zip` da https://github.com/redhat-developer/vscode-xml/releases |
+| YAML | `yaml-language-server` | `npm i -g yaml-language-server` (node 22.13+) |
+
+Note:
+- `pipx` viene da apt. **node non da apt**: Ubuntu 24.04 ha la v18, mentre bash-language-server
+  vuole la 20 o più recente e yaml-language-server la 22.13 o più recente (con la 18 non parte:
+  `SyntaxError: Unexpected token 'with'`). Si scarica da https://nodejs.org/dist/ (LTS,
+  `node-v<versione>-linux-x64.tar.xz`), si estrae in `~/.local/opt/node` e si collegano
+  `node`, `npm` e `npx` in `~/.local/bin`. Per `npm i -g` senza sudo:
+  `npm config set prefix ~/.local`.
+- I binari scaricati vanno in `~/.local/bin` (o in `~/.local/opt/<nome>` con un link in
+  `~/.local/bin`, come per nvim).
+- **ROS (Melodic, nei Docker di `~/docker/cooperation`)**: ROS non è installato sul PC. Ogni
+  `vehicles/<nome>/docker/build_local.sh` lancia `tools/lsp_export.sh`, che copia dall'immagine
+  quello che serve a clangd e a basedpyright: `compile_commands.json`, i messaggi generati (C++ e
+  Python), `pyrightconfig.json` e, in `~/.cache/ros-melodic`, gli header di sistema dell'immagine
+  (ROS, protobuf 3.0, DCCL 4, log4cxx, Poco) e i moduli Python di ROS (`rospy`...). L'editor segue
+  l'ultimo veicolo costruito. Non installare quelle librerie con apt né fare il downgrade di
+  protobuf: sul PC ci sono protobuf 3.21 e DCCL 5, che servono ad altri pacchetti.
+- `.msg`, `.srv` e `.action` non hanno un server LSP.
+
 ## Plugin zsh
 
 Sono copiati nel repo (senza `.git`, test e documentazione), caricati da `plugins.zsh` con
