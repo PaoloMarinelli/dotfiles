@@ -92,3 +92,9 @@ docker() {
     command docker "$@"
   fi
 }
+# =========================================================
+# Claude
+# =========================================================
+alias c="claude"
+alias ccon="claude --continue"
+alias cres="claude --resume"
