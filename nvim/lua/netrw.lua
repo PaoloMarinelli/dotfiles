@@ -1,12 +1,10 @@
-vim.g.netrw_liststyle = 3	-- tree view
-vim.g.netrw_banner = 0		-- hide top banner
-vim.g.netrw_winsize = 25	-- left split width
+vim.g.netrw_liststyle = 3		-- tree view
+vim.g.netrw_banner = 0			-- hide top banner
+vim.g.netrw_winsize = 25		-- left split width
 vim.g.netrw_browse_split = 0	-- open file in previous window
-vim.g.netrw_altfile = 1		-- alternate between files
-vim.keymap.set("n", "<leader>e", ":Lexplore<cr>", {silent = true}) 	-- keymap to open tree with <Space>
+vim.g.netrw_altfile = 1			-- alternate between files
 
--- Handles tree behavior when :restart is called inside neovim.
--- tree is refreshed and stays open
+-- Handles tree behaviour when :restart is called inside neovim.
 vim.api.nvim_create_autocmd("SessionLoadPost", {
 	callback = function()
 		local reopen = false
@@ -23,7 +21,7 @@ vim.api.nvim_create_autocmd("SessionLoadPost", {
 	end,
 })
 
--- :q on the last file of a tab also closes the Lexplore panel (and Neovim, if it was the last tab)
+-- :q on the last file of a tab also closes the Lexplore panel
 vim.api.nvim_create_autocmd("WinClosed", {
 	callback = function()
 		vim.schedule(function()
@@ -33,15 +31,13 @@ vim.api.nvim_create_autocmd("WinClosed", {
 				local floating = vim.api.nvim_win_get_config(win).relative ~= ""
 				if not floating and vim.api.nvim_win_get_buf(win) ~= lex then return end
 			end
-			-- fails if a hidden buffer has unsaved changes: show why
 			local ok, err = pcall(vim.cmd.quit)
 			if not ok then vim.notify(err, vim.log.levels.ERROR) end
 		end)
 	end,
 })
 
--- Tree view, lf-style keys: l opens a folder (or a file), h closes the folder the cursor is in
--- Tree lines start with one "| " per level: "dotfiles/" (root) is level 0, its entries level 1
+-- lf-style keys (l/h). Tree depth = number of "| " at line start, root is 0
 local function depth(lnum)
 	local prefix = vim.fn.getline(lnum):match("^[| ]*")
 	return select(2, prefix:gsub("|", ""))
@@ -59,9 +55,7 @@ local function press_enter()
 	vim.cmd.normal(vim.keycode("<CR>")) -- netrw's own <CR> mapping
 end
 
--- L: open the folder under the cursor (or the one containing the file) with all its subfolders.
--- On the root "dotfiles/" it opens the whole tree. Skips .git/; stops after MAX_OPEN folders,
--- since netrw redraws the whole tree at each one (a ROS build/ would take forever)
+-- L: open the folder and all its subfolders (skips .git/, stops after MAX_OPEN: netrw is slow)
 local MAX_OPEN = 200
 
 local function expand_all()
@@ -89,8 +83,7 @@ local function expand_all()
 	vim.api.nvim_win_set_cursor(0, { top, 0 })
 end
 
--- H: close every folder, deepest first (so netrw doesn't reopen them later), and leave the
--- cursor on the first-level folder it was in
+-- H: close every folder, deepest first, cursor back on its first-level folder
 local function collapse_all()
 	local lnum = vim.fn.line(".")
 	while depth(lnum) > 1 do
@@ -109,8 +102,7 @@ local function collapse_all()
 	vim.api.nvim_win_set_cursor(0, { found > 0 and found or 2, 0 }) -- else the root line
 end
 
--- Folder of the tree line: the line itself if it is a folder, else the folder it is in.
--- Built by walking up the tree, one level at a time, up to the root (level 0)
+-- Folder of a tree line (the line itself, or the folder of the file), as a full path
 local function dir_at(lnum)
 	local root = vim.w.netrw_treetop or vim.b.netrw_curdir
 	local name = function(l) return (vim.fn.getline(l):gsub("^[| ]*", "")) end
@@ -126,9 +118,7 @@ local function dir_at(lnum)
 	return vim.fs.normalize(root .. "/" .. table.concat(parts))
 end
 
--- %: new file in the folder under the cursor, opened in the window <Space>e was pressed in
--- (the one :Lexplore keeps in g:netrw_chgwin, also used by <CR>), not in the tree panel.
--- Like netrw's own %, the file is created on disk when it is saved
+-- %: new file in the folder under the cursor, opened in the file window, not in the tree
 local function new_file()
 	local dir = dir_at(vim.fn.line("."))
 	vim.ui.input({ prompt = "New file in " .. vim.fn.fnamemodify(dir, ":~") .. "/: " }, function(input)
@@ -137,16 +127,53 @@ local function new_file()
 		local target = vim.fn.win_getid(vim.g.netrw_chgwin or -1)
 		if target ~= 0 and target ~= tree then
 			vim.api.nvim_set_current_win(target)
-		end	-- else (netrw alone, e.g. "nvim ."): open it here, like netrw does
+		end	-- netrw alone ("nvim ."): open it here
 		vim.cmd.edit(vim.fn.fnameescape(dir .. "/" .. input))
 	end)
 end
 
+-- Nothing opens in the tree: a file landing there moves right and the tree is reopened
+local function file_window(tree)
+	local target = vim.fn.win_getid(vim.g.netrw_chgwin or -1)	-- where <CR> opens files
+	if target ~= 0 and target ~= tree then return target end
+	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+		if win ~= tree and vim.api.nvim_win_get_config(win).relative == "" then return win end
+	end
+	vim.cmd("rightbelow vsplit")	-- only the tree is left
+	return vim.api.nvim_get_current_win()
+end
+
+-- Mark the tree window before it is replaced (t:netrw_lexbufnr is set too late for FileType)
+vim.api.nvim_create_autocmd("BufLeave", {
+	callback = function(args)
+		if args.buf == vim.t.netrw_lexbufnr then vim.w.netrw_tree = true end
+	end,
+})
+
+vim.api.nvim_create_autocmd("BufWinEnter", {
+	callback = function(args)
+		local tree = vim.api.nvim_get_current_win()
+		if not vim.w.netrw_tree or args.buf == vim.t.netrw_lexbufnr then return end
+		if vim.bo[args.buf].buftype ~= "" or vim.bo[args.buf].filetype == "netrw" then return end
+		local top = vim.w.netrw_treetop or vim.fn.getcwd()	-- folder the tree was showing
+		vim.schedule(function()
+			if not vim.api.nvim_win_is_valid(tree) or vim.api.nvim_win_get_buf(tree) ~= args.buf then return end
+			local cursor = vim.api.nvim_win_get_cursor(tree)
+			local win = file_window(tree)
+			vim.api.nvim_win_set_buf(win, args.buf)
+			vim.api.nvim_win_set_cursor(win, cursor)
+			vim.api.nvim_win_close(tree, true)
+			vim.api.nvim_set_current_win(win)
+			vim.cmd.Lexplore(vim.fn.fnameescape(top))	-- netrw emptied the old tree: open a new one
+			vim.api.nvim_set_current_win(win)
+		end)
+	end,
+})
+
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "netrw",
 	callback = function(args)
-		-- Compact panel: no empty sign column, and each tree level "| " (2 columns, fixed in
-		-- netrw) is shown as a single "│". Only the display changes: the buffer text is the same
+		-- Compact panel: no sign column, each tree level "| " shown as a single "│"
 		vim.opt_local.signcolumn = "no"
 		vim.opt_local.conceallevel = 2
 		vim.opt_local.concealcursor = "nvc"
@@ -157,15 +184,16 @@ vim.api.nvim_create_autocmd("FileType", {
 
 		vim.keymap.set("n", "l", function()
 			local lnum = vim.fn.line(".")
+			if not is_dir(lnum) then return end	-- files open with <CR> only
 			if not is_open(lnum) then
 				press_enter()
 			end
-			-- go to the folder's first entry (an empty folder shows only a blank "| | " line: stay on it)
+			-- go to the folder's first entry (an empty folder has none: stay)
 			local first = vim.fn.getline(lnum + 1):gsub("^[| ]*", "")
 			if is_open(lnum) and vim.fn.line(".") == lnum and first ~= "" then
 				vim.cmd.normal({ "j", bang = true })
 			end
-		end, { buffer = args.buf, desc = "netrw: open folder or file" })
+		end, { buffer = args.buf, desc = "netrw: open folder" })
 
 		vim.keymap.set("n", "h", function()
 			local lnum = vim.fn.line(".")
