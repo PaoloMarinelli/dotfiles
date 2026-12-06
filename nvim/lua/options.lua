@@ -1,16 +1,18 @@
-vim.env.NVIM_SHELL_ALIASES = '1'			-- Get zsh aliases
-vim.o.number = true					-- Show line number
+vim.env.NVIM_SHELL_ALIASES = '1'		-- Get zsh aliases
+vim.o.number = true						-- Show line number
 vim.o.relativenumber = true				-- Show relative line number
 vim.o.signcolumn = "no"					-- No extra column to the left
 vim.o.cursorline = true					-- Highlight the line the cursor is on
 vim.o.splitright = true					-- New vertical splits on the right (like Terminator)
 vim.o.splitbelow = true					-- New horizontal splits below
-vim.o.cmdheight = 0					-- Hide command line
-vim.o.spell = true					-- Set spell check to true
-vim.o.spelllang = "en_us,it"				-- Language recognized
+vim.o.tabstop = 4						-- A tab is 4 columns wide (default 8)
+vim.o.shiftwidth = 0					-- >>, << and auto-indent use the tab width
+vim.o.cmdheight = 0						-- Hide command line
+vim.o.spell = true						-- Set spell check to true
+vim.o.spelllang = "en_us,it"			-- Language recognized
 vim.o.spellcapcheck = ""				-- Don't mark capital letters as an error
 
--- y/d/p use the system clipboard (CTRL-C / CTRL-V of the other programs).
+-- y/d/p use the system clipboard (CTRL-C / CTRL-V)
 vim.schedule(function()
 	if vim.fn.has("clipboard") == 1 then
 		vim.o.clipboard = "unnamedplus"
