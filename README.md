@@ -124,6 +124,27 @@ Note:
   protobuf: sul PC ci sono protobuf 3.21 e DCCL 5, che servono ad altri pacchetti.
 - `.msg`, `.srv` e `.action` non hanno un server LSP.
 
+## Neovim: treesitter
+
+Highlighting e fold basati sulla struttura del codice, configurati in `nvim/lua/treesitter.lua`
+(nessun plugin). nvim include solo i parser di c, lua, markdown, vim e vimdoc: gli altri li compila
+`nvim/parsers.sh`, che serve `curl`, `tar` e `cc`:
+
+```sh
+./nvim/parsers.sh               # in ~/.local/share/nvim/site (parser/ e queries/)
+./nvim/parsers.sh <cartella>    # altrove, p.es. /usr/local/share/nvim/site in un'immagine Docker
+```
+
+- Linguaggi: c, cpp, python, bash (anche `sh`), yaml, xml (con dtd; anche launch, URDF, xacro),
+  cmake, dockerfile, json. Su disco circa 8.5 MB, di cui 5.4 MB per cpp.
+- Parser e query sono fissati alla stessa versione di nvim-treesitter, così vanno sempre
+  d'accordo. Per aggiornare: cambiare `NVIM_TS_REV` e le revisioni dei parser, presi da
+  `lua/nvim-treesitter/parsers.lua` di quella versione, poi rilanciare lo script.
+- I `.so` sono compilati per l'architettura della macchina: non si copiano tra amd64 e arm64.
+- Senza parser, o per file oltre 1 MB, nvim resta sull'highlighting classico a regex.
+- Fold: `zc` chiude il blocco sotto il cursore, `zo` lo apre, `zR` apre tutto.
+- Controllo: `:checkhealth vim.treesitter`; `:InspectTree` mostra l'albero del file aperto.
+
 ## Plugin zsh
 
 Sono copiati nel repo (senza `.git`, test e documentazione), caricati da `plugins.zsh` con
