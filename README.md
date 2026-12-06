@@ -19,7 +19,7 @@ dotfiles/
 │   └── plugins/           pluginis
 ├── nvim/                -> ~/.config/nvim
 │   ├── init.lua           carica i moduli di lua/
-│   ├── lua/               keybinds, lsp, treesitter, options, colors, netrw
+│   ├── lua/               keybinds, lsp, treesitter, options, colors, netrw, statusline
 │   └── parsers.sh         compila i parser di treesitter (non è config: lanciato a mano)
 ├── lf/lfrc              -> ~/.config/lf/lfrc
 ├── tmux/tmux.conf       -> ~/.config/tmux/tmux.conf
