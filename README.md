@@ -18,6 +18,7 @@ dotfiles/
 │   ├── plugins.zsh        carica i plugin da plugins/
 │   ├── prompt.zsh         inizializza starship
 │   ├── starship.toml      aspetto del prompt
+│   ├── zoxide.zsh         output di `zoxide init zsh` (da rigenerare se zoxide si aggiorna)
 │   └── plugins/           pluginis
 ├── nvim/                -> ~/.config/nvim
 │   ├── init.lua           carica i moduli di lua/
@@ -32,7 +33,7 @@ dotfiles/
 
 Ordine di caricamento di zsh:
 1. `~/.zshenv` (imposta `ZDOTDIR` e legge `$ZDOTDIR/.zshenv`) → `$ZDOTDIR/.zshrc`
-2. `fzf.zsh`, `aliases.zsh`, `bindings.zsh`, `plugins.zsh`, `prompt.zsh`.
+2. `fzf.zsh`, `zoxide.zsh`, `aliases.zsh`, `bindings.zsh`, `plugins.zsh`, `prompt.zsh`.
 
 ## Installazione
 
@@ -81,6 +82,7 @@ La seconda riga serve: zsh legge `.zshenv` una sola volta, dalla home, e senza i
 | `starship` | prompt | binario da GitHub (non in apt) |
 | `fzf` | ricerca interattiva (`Ctrl+R`, `Ctrl+T`, `Ctrl+F`) | `fzf` |
 | `eza` | `ls`, `ll`, `la`, `tree` | `eza` |
+| `zoxide` | `cd`, `z`, `zi` | `zoxide` |
 | `bat` | `cat` con colori e anteprima fzf | `bat` (il comando è `batcat`) |
 | `fd` | elenco file di fzf | `fd-find` (il comando è `fdfind`) |
 | `nvim` | editor | binario da GitHub (apt ha la 0.9.5, vedi sotto) |
@@ -220,7 +222,8 @@ Prefisso di tmux: `Ctrl+a`.
 | `ls`, `ll`, `la`, `tree` | `eza` con icone (`ll` e `la` anche con stato git) |
 | `cat` | `batcat --paging=never` |
 | `n` | `nvim` |
-| `up [N]` | sale di N cartelle |
+| `cd`, `z` | `zoxide`: va nella cartella, o in quella più usata che corrisponde alle parole date |
+| `zi` | come `z`, ma scegli la cartella con fzf |
 | `lf` | `lf`, poi si sposta nella cartella in cui sei uscito |
 | `glog`, `gc`, `gs`, `gb`, `gpush`, `gpull`, `gcheckout` | scorciatoie git |
 | `docker ps` | sempre con `-a` (per i soli attivi: `command docker ps`) |

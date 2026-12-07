@@ -79,6 +79,9 @@ fi
 # fzf configuration
 source "$ZDOTDIR/fzf.zsh"
 
+# zoxide configuration
+(( $+commands[zoxide] )) && source "$ZDOTDIR/zoxide.zsh"
+
 # Aliases
 source "$ZDOTDIR/aliases.zsh"
 

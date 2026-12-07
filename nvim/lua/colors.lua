@@ -1,2 +1,6 @@
-vim.cmd.colorscheme("catppuccin")			-- Set nvim colors
--- vim.api.nvim_set_hl(0, "Normal", { bg = None })		-- No background to have the same of the terminal
+function Theme()
+	local outdoor = vim.uv.fs_stat(vim.env.HOME .. "/.local/state/outdoor") ~= nil
+	vim.o.background = outdoor and "light" or "dark"
+	vim.cmd.colorscheme(outdoor and "lunaperche" or "catppuccin")
+end
+Theme()

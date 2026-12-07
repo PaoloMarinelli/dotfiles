@@ -43,6 +43,7 @@ PROGRAMS=(
   "git|git|1|"
   "fzf|fzf|0|"
   "eza|eza|0|"
+  "zoxide|zoxide|0|cd intelligente (alias cd, z, zi)"
   "batcat:bat|bat|0|il comando si chiama batcat su Ubuntu"
   "fdfind:fd|fd-find|0|il comando si chiama fdfind su Ubuntu"
   "nvim|neovim|0|"

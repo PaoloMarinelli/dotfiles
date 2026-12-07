@@ -1,5 +1,19 @@
+# =========================================================
+# Navigation 
+# =========================================================
+# lf setup
+lf() { 
+    local tmp dir
+    tmp=$(mktemp)
+    command lf -last-dir-path="$tmp" "$@"
+    if [ -f "$tmp" ]; then
+        dir=$(cat "$tmp")
+        rm -f "$tmp"
+        [ -d "$dir" ] && [ "$dir" != "$(pwd)" ] && cd "$dir"
+    fi
+}
+
 # Better ls
-# (aliases only when the program exists: in containers without it the plain command stays)
 if (( $+commands[eza] )); then
   alias ll='eza --long --all --git --icons=always --group-directories-first'
   alias dir='eza --icons --only-dirs'
@@ -14,15 +28,14 @@ fi
 alias df='df -h'
 
 # Better cat
-# Careful: aliases also apply to scripts sourced from the shell (e.g. ROS setup.zsh uses `cat`)
 (( $+commands[batcat] )) && alias cat='batcat --paging=never'
+
+# Better cd with zoxide
+(( $+functions[__zoxide_z] )) && alias cd='z'
 
 # =========================================================
 # Night light
 # =========================================================
-# gammastep -O is one-shot (sets the colour and exits): nothing to kill, `-x` resets it.
-# night resets first so repeated runs don't stack.
-# On X11 force the randr method: auto-detection tries wayland first and prints errors.
 _gamma() {
   local m=(); [[ $XDG_SESSION_TYPE == x11 ]] && m=(-m randr)
   gammastep $m "$@"
@@ -30,41 +43,27 @@ _gamma() {
 night() { _gamma -x && _gamma -O ${1:-2500}; }
 day()   { _gamma -x; }
 
-# Light terminal for outdoor use: same colours as the Terminator profile "chiaro", applied to
-# the current terminal with the OSC escapes (10 = foreground, 11 = background).
-# `indoor` goes back to the profile colours (OSC 110/111).
-outdoor() { printf '\e]11;#ffffff\a\e]10;#000000\a'; }
-indoor()  { printf '\e]111\a\e]110\a'; }
+# =========================================================
+# Themes for outdoor and indoor use
+# =========================================================
+# Light terminal for outdoor use
+_theme() { 
+  remotinator switch_profile_all -p $1 &>/dev/null
+  local s
+  for s in $XDG_RUNTIME_DIR/nvim.*.0(N=); do
+    nvim --server $s --remote-expr 'v:lua.Theme()' &>/dev/null
+  done
+}
+outdoor() { touch ~/.local/state/outdoor; _theme chiaro &! }
+indoor()  { rm -f ~/.local/state/outdoor; _theme default &! }
 
-
+# A new terminal reads current profile
+[[ -e ~/.local/state/outdoor && -n $TERMINATOR_UUID && -z $TMUX ]] &&
+  remotinator switch_profile -p chiaro &>/dev/null &!
 # =========================================================
 # Editor 
 # =========================================================
 (( $+commands[nvim] )) && alias n='nvim'
-
-# =========================================================
-# Navigation 
-# =========================================================
-# lf setup per zsh
-lf() { 
-    local tmp dir
-    tmp=$(mktemp)
-    command lf -last-dir-path="$tmp" "$@"
-    if [ -f "$tmp" ]; then
-        dir=$(cat "$tmp")
-        rm -f "$tmp"
-        [ -d "$dir" ] && [ "$dir" != "$(pwd)" ] && cd "$dir"
-    fi
-}
-
-# Funzione per tornare indietro di N cartelle
-# up N: torna indientro di N passi
-up() {
-  local n=${1:-1} dest=""
-  [[ $n == <-> ]] || { echo "uso: up [N]" >&2; return 1; }
-  repeat $n dest+="../"
-  cd "$dest"
-}
 
 # =========================================================
 # Git
@@ -92,6 +91,7 @@ docker() {
     command docker "$@"
   fi
 }
+
 # =========================================================
 # Claude
 # =========================================================

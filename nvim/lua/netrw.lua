@@ -146,7 +146,12 @@ end
 -- Mark the tree window before it is replaced (t:netrw_lexbufnr is set too late for FileType)
 vim.api.nvim_create_autocmd("BufLeave", {
 	callback = function(args)
-		if args.buf == vim.t.netrw_lexbufnr then vim.w.netrw_tree = true end
+		if args.buf ~= vim.t.netrw_lexbufnr then return end
+		-- :vnew/:new in the tree: this is a fresh split, the real tree is still there
+		local shown = vim.tbl_filter(function(win)
+			return vim.api.nvim_win_get_buf(win) == args.buf
+		end, vim.api.nvim_tabpage_list_wins(0))
+		if #shown == 1 then vim.w.netrw_tree = true end
 	end,
 })
 
