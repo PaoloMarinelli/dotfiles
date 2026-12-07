@@ -1,30 +1,37 @@
 -- :find with fuzzy matching on file names (<leader>f)
 local ignore = require("ignore")	-- folders and files left out (shared with grep)
 
--- Every file under the current folder, hidden ones included.
-local function list_files()
-	local files = {}
+-- Every file and folder under the current folder, hidden ones included (folders end with "/").
+local function list_entries()
+	local items = {}
 	local cwd = vim.fn.getcwd()
 	local skip = function(dir) return not ignore.skip_dir(cwd, dir) end
 	for path, type in vim.fs.dir(".", { depth = math.huge, skip = skip }) do
-		if type ~= "directory" and not ignore.skip_file(path) then
-			files[#files + 1] = path
+		local name = vim.fs.basename(path)
+		if type == "directory" then
+			if not ignore.skip_dir(cwd, path) then
+				items[#items + 1] = { path = path .. "/", name = name, dir = true }
+			end
+		elseif not ignore.skip_file(path) then
+			items[#items + 1] = { path = path, name = name }
 		end
 	end
-	return files
+	return items
 end
 
 -- 'findfunc': gets what was typed after :find, returns the matching files.
-function _G.native_find(text, _)
-	local items = {}
-	for _, f in ipairs(list_files()) do
-		items[#items + 1] = { path = f, name = vim.fs.basename(f) }
+-- With Tab (complete = true) folders are offered too: pick one, keep typing, Tab again.
+-- With Enter only files are opened, unless a folder was written in full.
+function _G.native_find(text, complete)
+	local items = list_entries()
+	if not complete and vim.fn.isdirectory(text) == 0 then
+		items = vim.tbl_filter(function(i) return not i.dir end, items)
 	end
-	if text == "" then
-		return vim.tbl_map(function(i) return i.path end, items)
+	if text ~= "" then
+		local key = text:find("/", 1, true) and "path" or "name"
+		items = vim.fn.matchfuzzy(items, text, { key = key })
 	end
-	local key = text:find("/", 1, true) and "path" or "name"
-	return vim.tbl_map(function(i) return i.path end, vim.fn.matchfuzzy(items, text, { key = key }))
+	return vim.tbl_map(function(i) return i.path end, items)
 end
 
 vim.opt.findfunc = "v:lua.native_find"
