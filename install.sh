@@ -4,7 +4,7 @@
 #
 # Uso:
 #   ./install.sh               crea i collegamenti (l'esistente va in <nome>.bak)
-#                              e attiva in GNOME il touchpad spento mentre si scrive
+#                              e imposta GNOME: touchpad spento mentre si scrive, Caps Lock = Esc
 #   ./install.sh --dry-run     mostra cosa farebbe, senza toccare niente
 #   ./install.sh --check       solo controlli: collegamenti e programmi mancanti
 #   ./install.sh --packages    installa con apt i programmi mancanti (serve sudo), poi collega
@@ -135,13 +135,33 @@ ensure_zdotdir() {
 gnome_settings() {
   command -v gsettings >/dev/null 2>&1 || return 0   # non e' GNOME: niente da fare
   local key="org.gnome.desktop.peripherals.touchpad disable-while-typing"
+  local rc=0
   say "== GNOME"
   # shellcheck disable=SC2086  # $key sono due parole: schema e chiave
-  if [ "$(gsettings get $key 2>/dev/null)" = "true" ]; then say "  ok       touchpad disattivato mentre si scrive"; return 0; fi
-  if [ "$CHECK_ONLY" -eq 1 ]; then say "  DA FARE  touchpad attivo mentre si scrive"; return 1; fi
-  say "  imposta  touchpad disattivato mentre si scrive"
-  # shellcheck disable=SC2086
-  run gsettings set $key true
+  if [ "$(gsettings get $key 2>/dev/null)" = "true" ]; then say "  ok       touchpad disattivato mentre si scrive"
+  elif [ "$CHECK_ONLY" -eq 1 ]; then say "  DA FARE  touchpad attivo mentre si scrive"; rc=1
+  else
+    say "  imposta  touchpad disattivato mentre si scrive"
+    # shellcheck disable=SC2086
+    run gsettings set $key true || rc=1
+  fi
+  gnome_capslock || rc=1
+  return $rc
+}
+
+# Caps Lock = Esc (comodo in vim), Shift+Caps Lock = Caps Lock vero. Vale in tutto il sistema:
+# vim non riceve Caps Lock, quindi non si puo' fare con un keymap. Le altre opzioni xkb restano.
+gnome_capslock() {
+  local schema="org.gnome.desktop.input-sources" opt="caps:escape_shifted_capslock" cur new
+  cur="$(gsettings get $schema xkb-options 2>/dev/null)" || return 0
+  case "$cur" in *"'$opt'"*) say "  ok       Caps Lock = Esc (Shift+Caps Lock = Caps Lock)"; return 0 ;; esac
+  if [ "$CHECK_ONLY" -eq 1 ]; then say "  DA FARE  Caps Lock = Esc"; return 1; fi
+  case "$cur" in
+    *"'"*) new="${cur%]}, '$opt']" ;;   # ci sono gia' altre opzioni: si aggiunge in coda
+    *)     new="['$opt']" ;;            # lista vuota ("@as []")
+  esac
+  say "  imposta  Caps Lock = Esc (Shift+Caps Lock = Caps Lock)"
+  run gsettings set $schema xkb-options "$new"
 }
 
 install_packages() {
