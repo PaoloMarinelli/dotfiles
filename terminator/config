@@ -3,10 +3,9 @@
   ask_before_closing = never
   always_split_with_profile = True
 [keybindings]
+  reset_clear = ""
   group_all = ""
-  group_win_toggle = <Alt>g
-  broadcast_off = <Alt>o
-  broadcast_group = <Alt>a
+  group_win_toggle = <Primary><Shift>g
   layout_launcher = ""
 [profiles]
   [[default]]
