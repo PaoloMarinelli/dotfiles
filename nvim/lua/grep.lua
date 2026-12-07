@@ -10,7 +10,12 @@ set_grepprg()
 vim.api.nvim_create_autocmd("DirChanged", { callback = set_grepprg })
 vim.opt.grepformat = "%f:%l:%c:%m"
 
+-- <leader>g again, with the results window open, closes it
 vim.keymap.set("n", "<leader>g", function()
+	if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then
+		vim.cmd("cclose")
+		return
+	end
 	vim.ui.input({ prompt = "Grep: " }, function(pattern)
 		if not pattern or pattern == "" then return end
 		vim.cmd("silent grep! " .. vim.fn.shellescape(pattern, true))
