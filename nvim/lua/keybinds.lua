@@ -17,3 +17,4 @@ vim.keymap.set('n', '<M-h>', '<cmd>wincmd h<CR>', 	{ desc = 'Move to left window
 vim.keymap.set('n', '<M-l>', '<cmd>wincmd l<CR>', 	{ desc = 'Move to right window' })
 vim.keymap.set('n', '<M-k>', '<cmd>wincmd k<CR>', 	{ desc = 'Move to upper window' })
 vim.keymap.set('n', '<M-j>', '<cmd>wincmd j<CR>', 	{ desc = 'Move to lower window' })
+vim.keymap.set('n', '<leader>d', '<cmd>lua vim.diagnostic.setloclist()<CR>', 	{ desc = 'Open diagnostic panel' })
