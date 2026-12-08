@@ -121,13 +121,58 @@ vim.o.completeopt = 'menuone,noselect,popup,preview'
 
 vim.api.nvim_create_autocmd('LspAttach', {
 	callback = function(args)
-		-- Completion while typing (Ctrl-Y confirms, Ctrl-N/Ctrl-P move), for every server
+		-- Completion while typing (Tab/Shift-Tab move, Enter confirms), for every server
 		local client = vim.lsp.get_client_by_id(args.data.client_id)
 		if client ~= nil and client:supports_method('textDocument/completion') then
 			vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+
+			-- autotrigger only fires on the server's trigger characters ('.', '::', ...): once the
+			-- menu closes (typo, backspace) it never comes back. Reopen it on every change that
+			-- leaves the cursor after a word character.
+			local group = vim.api.nvim_create_augroup('lsp_completion_retrigger_' .. args.buf, { clear = true })
+			local just_completed = false
+			vim.api.nvim_create_autocmd('CompleteDone', {
+				group = group,
+				buffer = args.buf,
+				callback = function()
+					-- an entry was accepted: don't reopen the menu on the word just inserted
+					just_completed = next(vim.v.completed_item) ~= nil
+				end,
+			})
+			vim.api.nvim_create_autocmd('TextChangedI', {
+				group = group,
+				buffer = args.buf,
+				callback = function()
+					if just_completed then
+						just_completed = false
+						return
+					end
+					if vim.fn.pumvisible() == 1 then return end
+					local col = vim.api.nvim_win_get_cursor(0)[2]
+					local before = vim.api.nvim_get_current_line():sub(1, col)
+					if vim.fn.match(before, [[\k$]]) ~= -1 then
+						vim.lsp.completion.get()
+					end
+				end,
+			})
 		end
 	end,
 })
+
+-- Completion menu keys: Tab / Shift-Tab move, Enter confirms the selected entry.
+-- With the menu closed (or nothing selected) they keep their normal meaning.
+vim.keymap.set('i', '<Tab>', function()
+	return vim.fn.pumvisible() == 1 and '<C-n>' or '<Tab>'
+end, { expr = true, desc = 'next completion entry' })
+vim.keymap.set('i', '<S-Tab>', function()
+	return vim.fn.pumvisible() == 1 and '<C-p>' or '<S-Tab>'
+end, { expr = true, desc = 'previous completion entry' })
+vim.keymap.set('i', '<CR>', function()
+	if vim.fn.pumvisible() == 1 and vim.fn.complete_info({ 'selected' }).selected ~= -1 then
+		return '<C-y>'
+	end
+	return '<CR>'
+end, { expr = true, desc = 'confirm completion entry' })
 
 -- Neovim shortcuts for lsp
 -------------------------------------
