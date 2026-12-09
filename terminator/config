@@ -2,7 +2,7 @@
 	geometry_hinting = True
 	ask_before_closing = never
 	always_split_with_profile = True
-	window_state = fullscreen
+	window_state = maximise
 [keybindings]
 	reset_clear = ""
 	group_all = ""
