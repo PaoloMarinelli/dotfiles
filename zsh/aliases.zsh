@@ -65,6 +65,28 @@ indoor()  { rm -f ~/.local/state/outdoor; _theme default &! }
 # =========================================================
 (( $+commands[nvim] )) && alias n='nvim'
 
+# Lo spazio finale fa espandere anche l'alias dopo sudo (sudo n file -> sudo nvim file)
+alias sudo='sudo '
+
+# sudo nvim con la mia configurazione:
+# - con soli file: sudoedit, nvim gira come me (config, parser, LSP, tema outdoor) su una copia
+#   che sudo rimette al suo posto quando esco
+# - senza argomenti, con cartelle o opzioni: nvim da root che legge la mia config e i miei
+#   parser in sola lettura; shada, swap e undo restano in /root, niente file di root nella mia home
+function sudo {
+  if [[ $1 != nvim ]]; then command sudo "$@"; return; fi
+  shift
+  # percorso assoluto: sudo usa il suo PATH e troverebbe /usr/bin/nvim (0.9, troppo vecchio)
+  local f nvim=${commands[nvim]} only_files=$(( $# > 0 ))
+  for f; do [[ $f == -* || -d $f ]] && only_files=0; done
+  if (( only_files )); then
+    SUDO_EDITOR=$nvim command sudoedit "$@"
+  else
+    command sudo env XDG_CONFIG_HOME=$HOME/.config \
+      XDG_DATA_DIRS=$HOME/.local/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share} $nvim "$@"
+  fi
+}
+
 # =========================================================
 # Git
 # =========================================================
