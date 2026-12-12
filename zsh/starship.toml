@@ -4,7 +4,7 @@ add_newline = false
 
 format = "$env_var$directory$git_branch$git_status$line_break$character"
 
-# Inside a docker container: <user>@ros1 (value set in prompt.zsh; hidden on the host)
+# Inside a docker container: <user>@<vehicle> or <user>@ros1 (value set in prompt.zsh; hidden on the host)
 [env_var.prompt_where]
 variable = "PROMPT_WHERE"
 format   = "[$env_value](bold yellow) "

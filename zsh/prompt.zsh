@@ -5,8 +5,9 @@ export VIRTUAL_ENV_DISABLE_PROMPT=1
 
 FUNCNEST=100
 
-# Inside a docker container the prompt starts with "<user>@ros1". The ROS major version comes
-# from ROS_VERSION, or (e.g. with plain `docker exec`) from ROS_DISTRO, or from /opt/ros/<distro>.
+# Inside a docker container the prompt starts with "<user>@<vehicle>" in the cooperation images
+# (TYPE_VEHICLE_BASHRC), with "<user>@ros1" in the others. The ROS major version comes from
+# ROS_VERSION, or (e.g. with plain `docker exec`) from ROS_DISTRO, or from /opt/ros/<distro>.
 # Without ROS: "<user>@<hostname>". starship.toml shows it with [env_var.prompt_where].
 if [[ -f /.dockerenv ]]; then
   _ros_distro=${ROS_DISTRO:-$(print -r -- /opt/ros/*(N:t) | cut -d' ' -f1)}
@@ -15,7 +16,7 @@ if [[ -f /.dockerenv ]]; then
     2|?*)                     _ros_v=2 ;;
     *)                        _ros_v= ;;
   esac
-  export PROMPT_WHERE="${USER:-$(id -un)}@${${_ros_v:+ros$_ros_v}:-$HOST}"
+  export PROMPT_WHERE="${USER:-$(id -un)}@${TYPE_VEHICLE_BASHRC:-${${_ros_v:+ros$_ros_v}:-$HOST}}"
   unset _ros_distro _ros_v
 else
   unset PROMPT_WHERE

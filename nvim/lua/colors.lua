@@ -14,6 +14,10 @@ function Theme()
 end
 
 local in_docker = vim.uv.fs_stat("/.dockerenv") ~= nil
+if in_docker then
+	-- Docker and ssh don't pass COLORTERM: without it nvim would use the nearest of 256 colours
+	vim.o.termguicolors = true
+end
 if not in_docker or outdoor() then
 	Theme()
 	return
