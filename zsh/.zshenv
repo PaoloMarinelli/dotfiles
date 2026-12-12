@@ -10,13 +10,6 @@ export XDG_STATE_HOME="$HOME/.local/state"
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # ========================================================= 
-# EDITORS 
-# ========================================================= 
-export EDITOR="nvim"
-export VISUAL="nvim"
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-# ========================================================= 
 # PATH 
 # ========================================================= 
 # keep path entries unique
@@ -25,6 +18,14 @@ typeset -U path PATH
 export PATH="$HOME/.local/bin:$PATH"
 # Add custom bin folder to path
 export PATH="/usr/bin/custom:$PATH"
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# ========================================================= 
+# EDITORS (after PATH: it looks for nvim)
+# ========================================================= 
+# vim where there is no nvim build (32-bit ARM containers)
+if (( $+commands[nvim] )); then export EDITOR="nvim"; else export EDITOR="vim"; fi
+export VISUAL="$EDITOR"
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # ========================================================= 

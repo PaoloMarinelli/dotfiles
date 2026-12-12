@@ -50,11 +50,13 @@ day()   { _gamma -x; }
 _theme() { 
   remotinator switch_profile_all -p $1 &>/dev/null
   local s
-  for s in $XDG_RUNTIME_DIR/nvim.*.0(N=); do
+  # second path: where nvim puts its socket without XDG_RUNTIME_DIR (containers)
+  for s in $XDG_RUNTIME_DIR/nvim.*.0(N=) ${TMPDIR:-/tmp}/nvim.$USERNAME/*/nvim.*.0(N=); do
     nvim --server $s --remote-expr 'v:lua.Theme()' &>/dev/null
   done
 }
-outdoor() { touch ~/.local/state/outdoor; _theme chiaro &! }
+# In a container they change only the nvim running there: the terminal belongs to the PC
+outdoor() { mkdir -p ~/.local/state; touch ~/.local/state/outdoor; _theme chiaro &! }
 indoor()  { rm -f ~/.local/state/outdoor; _theme default &! }
 
 # A new terminal reads current profile
@@ -63,7 +65,7 @@ indoor()  { rm -f ~/.local/state/outdoor; _theme default &! }
 # =========================================================
 # Editor 
 # =========================================================
-(( $+commands[nvim] )) && alias n='nvim'
+if (( $+commands[nvim] )); then alias n='nvim'; else alias n='vim'; fi
 
 # Lo spazio finale fa espandere anche l'alias dopo sudo (sudo n file -> sudo nvim file)
 alias sudo='sudo '

@@ -76,8 +76,8 @@ fi
 # =============================================================================
 # CONFIG FILES SOURCED
 # =============================================================================
-# fzf configuration
-source "$ZDOTDIR/fzf.zsh"
+# fzf configuration (optional: not in the containers)
+(( $+commands[fzf] )) && source "$ZDOTDIR/fzf.zsh"
 
 # zoxide configuration
 (( $+commands[zoxide] )) && source "$ZDOTDIR/zoxide.zsh"
@@ -106,7 +106,16 @@ if [[ -n $_ros_distro && -f /opt/ros/$_ros_distro/setup.zsh ]]; then
   # dump on every start. compinit has already run above, so make it a no-op meanwhile.
   compinit() { : }
   source /opt/ros/$_ros_distro/setup.zsh
+  # catkin workspace of the containers: without it ROS does not see its packages
+  [[ -f ~/catkin_ws/devel/setup.zsh ]] && source ~/catkin_ws/devel/setup.zsh
   unfunction compinit
 fi
 unset _ros_distro
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# =============================================================================
+# LOCAL SETTINGS
+# =============================================================================
+# Only for this machine or container, not in the repo
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

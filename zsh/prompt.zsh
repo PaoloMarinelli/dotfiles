@@ -21,4 +21,11 @@ else
   unset PROMPT_WHERE
 fi
 
-eval "$(starship init zsh)"
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+else
+  # Same look without starship: [user@ros1] folder, then the arrow (red after an error)
+  setopt PROMPT_SUBST
+  PROMPT='%B%F{yellow}${PROMPT_WHERE:+$PROMPT_WHERE }%f%b%F{cyan}%~%f
+%(?.%F{green}.%F{red})❯%f '
+fi

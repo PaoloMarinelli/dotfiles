@@ -16,7 +16,7 @@ vim.filetype.add({
 local servers = {
 	-- C/C++. For ROS compile_commands.json is needed: see README
 	clangd = {
-		cmd = { 'clangd', '--background-index', '--clang-tidy' },
+		cmd = { 'clangd', '--background-index', '--clang-tidy', '--header-insertion=never' },
 		filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' },
 		root_markers = { '.clangd', 'compile_commands.json', 'compile_flags.txt', '.git' },
 	},
